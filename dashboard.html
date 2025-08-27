@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Spam Email Detection</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      background-color: black;
+    }
+
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .dashboard-container {
+      position: relative;
+      z-index: 10;
+      color: white;
+      max-width: 500px;
+      margin: 50px auto;
+      background-color: rgba(0,0,0,0.7);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,255,0,0.5);
+      text-align: center;
+    }
+
+    .dashboard-container h1 {
+      color: green;
+      margin-bottom: 10px;
+    }
+
+    .dashboard-container textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid green;
+      background-color: #333;
+      color: white;
+      resize: none;
+      font-size: 1rem;
+    }
+
+    .dashboard-container button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      color: white;
+      background-color: green;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .dashboard-container button:hover {
+      background-color: darkgreen;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-size: 1.2rem;
+    }
+
+    .spam {
+      color: red;
+    }
+
+    .not-spam {
+      color: lime;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <h1>Hey  !</h1>
+    <p>Enter your email message below to check for spam:</p>
+    <form action="{{ url_for('check_spam') }}" method="POST">
+      <textarea id="content" name="content" rows="5" placeholder="Enter email content..." required></textarea>
+      <button type="submit">Check Spam</button>
+    </form>
+    
+  
+  </div>
+
+  <!-- 3D Background Animation -->
+  <script>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Floating cubes
+    const cubes = [];
+    for(let i=0; i<30; i++){
+      const geometry = new THREE.BoxGeometry(Math.random()*0.5, Math.random()*0.5, Math.random()*0.5);
+      const material = new THREE.MeshBasicMaterial({ color: 0x00ff00, wireframe: true });
+      const cube = new THREE.Mesh(geometry, material);
+      cube.position.set((Math.random()-0.5)*20, (Math.random()-0.5)*20, (Math.random()-0.5)*20);
+      scene.add(cube);
+      cubes.push(cube);
+    }
+
+    camera.position.z = 10;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      cubes.forEach(c => {
+        c.rotation.x += 0.01;
+        c.rotation.y += 0.01;
+      });
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
